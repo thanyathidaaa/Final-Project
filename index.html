@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Imagine City: คืนสุดท้ายก่อนสีจะหายไป</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,700;1,500&family=Playfair+Display:wght@700;800&family=Prompt:wght@300;400;500;600&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <!-- สองเลเยอร์สำหรับสลับฉากหลังแบบ Crossfade -->
+  <div id="bg-a" class="bg-img active" style="background-image: url('image/forest.jpeg');"></div>
+  <div id="bg-b" class="bg-img"></div>
+
+  <!-- เลเยอร์ย้อมบรรยากาศแสงตามช่วงเวลาของเรื่อง -->
+  <div id="timeTint" class="time-tint" aria-hidden="true"></div>
+
+  <!-- เลเยอร์ลำแสงแดดลอดผ่านแบบอนิเมะ -->
+  <div class="sunbeams" aria-hidden="true"></div>
+
+  <!-- เลเยอร์แสงสีขาว/ทองสำหรับซีนคัตซีนเปลี่ยนผ่าน -->
+  <div id="whiteFlash" class="white-flash" aria-hidden="true"></div>
+
+  <!-- เลเยอร์แอนิเมชัน: กลีบใบไม้ปลิวตามลม + ฝุ่นแสง + ลูกไฟนำทาง -->
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <header>
+    <button class="ibtn" id="btnSound" title="เปิด/ปิดเพลง Lo-Fi" aria-label="เปิดหรือปิดเพลง"></button>
+  </header>
+
+  <main>
+    <!-- 1. หน้าเริ่มต้น (สไตล์โปสเตอร์ภาพยนตร์อนิเมะ) -->
+    <section id="s-intro" class="screen active show">
+      <div class="poster-wrap">
+        <div class="poster-top">SDM Interactive Story <b>Present’s</b></div>
+        <h1 class="poster-title" aria-label="IMAGINE CITY">
+          <span class="pt-line1">IMAGINE</span>
+          <span class="pt-line2">CITY</span>
+        </h1>
+        <div class="poster-credits">
+          <span class="pc-center">คืนสุดท้ายก่อนสีจะหายไป</span>
+        </div>
+      </div>
+
+      <p class="lead">เธอตื่นขึ้นมาท่ามกลางป่าโบราณอันเงียบงัน ไร้ซึ่งสีสัน...
+        เบื้องหน้าคือเส้นทางสู่เมืองเวทมนตร์ที่กำลังรอให้เธอช่วยปลุกสีสันให้กลับคืนมา</p>
+      <button class="opt go" id="btnStart">ก้าวเข้าสู่เส้นทางไร้สี</button>
+    </section>
+
+    <!-- 1.5 คัทซีนเปิดเรื่อง & วงแหวนเวทมนตร์ -->
+    <section id="s-prologue" class="screen">
+      <div class="prologue-wrap">
+        <div class="prologue-lines">
+          <p class="p-line l1" id="pLine1">“มากับเราเถอะ...”</p>
+          <p class="p-line l2" id="pLine2">“คุณคือผู้ถูกเลือก ให้มากอบกู้เมืองของเรา”</p>
+        </div>
+
+        <div class="tarot-portal" id="tarotPortal">
+          <div class="portal-vortex"></div>
+          <div class="light-pillar" aria-hidden="true"></div>
+
+          <svg class="magic-circle" viewBox="0 0 300 300" aria-hidden="true">
+            <defs>
+              <radialGradient id="ringGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fff7d6" stop-opacity="0.95" />
+                <stop offset="70%" stop-color="#ffd56b" stop-opacity="0.72" />
+                <stop offset="100%" stop-color="#ffb84d" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <circle cx="150" cy="150" r="138" fill="none" stroke="url(#ringGlow)" stroke-width="2.2"
+              stroke-dasharray="6 4" />
+            <circle cx="150" cy="150" r="126" fill="none" stroke="#ffe599" stroke-width="1.6" opacity="0.9" />
+            <circle cx="150" cy="150" r="102" fill="none" stroke="#ffd470" stroke-width="1.3"
+              stroke-dasharray="14 6 3 6" opacity="0.85" />
+            <polygon points="150,24 259,213 41,213" fill="none" stroke="#ffe599" stroke-width="1.3" opacity="0.78" />
+            <polygon points="150,276 259,87 41,87" fill="none" stroke="#ffe599" stroke-width="1.3" opacity="0.78" />
+            <circle cx="150" cy="150" r="68" fill="none" stroke="#fff3c4" stroke-width="1.1" stroke-dasharray="3 5"
+              opacity="0.8" />
+          </svg>
+
+          <svg class="sparkle-icon sp-1" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" />
+          </svg>
+          <svg class="sparkle-icon sp-2" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" />
+          </svg>
+          <svg class="sparkle-icon sp-3" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" />
+          </svg>
+          <svg class="sparkle-icon sp-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" />
+          </svg>
+
+          <img src="Card/BackCard.PNG" alt="Tarot Card" class="portal-card">
+        </div>
+        <p class="portal-hint" id="portalHint">แตะที่ไพ่เพื่อตอบรับเสียงเรียก...</p>
+      </div>
+    </section>
+
+    <!-- 2. หน้าขึ้นบทใหม่ -->
+    <section id="s-chapter" class="screen">
+      <div class="clean-wrap">
+        <div class="ch-ribbon">
+          <div class="meta" id="chNo"></div>
+          <h2 id="chTitle" class="ch-heading"></h2>
+        </div>
+        <p class="lead" id="chIntro" style="margin: 16px auto 28px;"></p>
+        <button class="opt go" id="btnCh">เดินทางต่อ</button>
+      </div>
+    </section>
+
+    <!-- 3. หน้าคัตซีนพิเศษ (ซีนเข้าเมือง & ซีนสีกลับคืนมา) -->
+    <section id="s-cutscene" class="screen">
+      <div class="cutscene-wrap">
+        <div class="cutscene-tag" id="csTag">CHAPTER TRANSITION</div>
+        <h2 class="cutscene-title" id="csTitle"></h2>
+        <p class="lead cutscene-body" id="csBody"></p>
+        <button class="opt go cutscene-btn" id="btnCs">เดินทางต่อ</button>
+      </div>
+    </section>
+
+    <!-- 4. หน้าเล่นควิซ -->
+    <section id="s-quiz" class="screen">
+      <div class="clean-wrap">
+        <div class="guide">
+          <div class="say" id="sceneLabel">ตื่นขึ้นมาในป่าแปลกตา</div>
+        </div>
+        <h2 id="qText"></h2>
+        <div id="opts"></div>
+        <div class="quiz-nav">
+          <button type="button" class="back-btn" id="btnBack">ย้อนกลับไปข้อก่อนหน้า</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. หน้ากรอกชื่อเล่นก่อนขึ้นเวที -->
+    <section id="s-pass" class="screen">
+      <div class="clean-wrap">
+        <h2>ชื่อเล่นของเธอคืออะไร?</h2>
+        <p class="chap">จารึกชื่อไว้ก่อนก้าวขึ้นสู่เวทีเทศกาล</p>
+        <input id="nick" maxlength="20" placeholder="พิมพ์ชื่อเล่น (ข้ามได้)" autocomplete="off">
+        <div class="row pass-actions">
+          <button type="button" class="opt btn-back-pass" id="btnBackPass">ย้อนกลับ</button>
+          <button type="button" class="opt go btn-stage-pass" id="btnPass">ก้าวขึ้นเวที</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. หน้าฉากจบ -->
+    <section id="s-result" class="screen">
+      <div class="flip-prompt" id="flipPrompt">
+        <span id="flipPromptText">แตะที่ไพ่เพื่อเปิดเผยตัวตนของเธอ</span>
+      </div>
+
+      <div class="tarot-stage" id="tarotStage">
+        <div class="tarot-card" id="tarotCard">
+          <!-- 1. ด้านคว่ำก่อนเปิดเฉลย -->
+          <div class="tarot-face tarot-cover">
+            <img src="Card/BackCard.PNG" alt="ด้านหลังไพ่ทาโรต์">
+          </div>
+
+          <!-- 2. ด้านหน้าไพ่ -->
+          <div class="tarot-face tarot-front" id="tarotFront"></div>
+
+          <!-- 3. ด้านหลังไพ่ -->
+          <div class="tarot-face tarot-back" id="tarotBack"></div>
+        </div>
+      </div>
+
+      <div class="row result-actions hidden" id="resultActions">
+        <button class="opt go" id="btnSaveCard">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span id="btnSaveLabel">บันทึกการ์ดด้านหน้า</span>
+        </button>
+
+        <button class="opt" id="btnReplay">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+          <span>เล่นอีกครั้ง</span>
+        </button>
+      </div>
+      <p class="hint" id="shareMsg">แตะที่ไพ่เพื่อพลิกดูหน้า-หลังได้ตลอดเวลา</p>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+
+</html>

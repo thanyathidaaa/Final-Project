@@ -1,0 +1,1232 @@
+:root {
+--ink: #ffffff;
+--mute: #f3f0fa;
+--base: #1b2036;
+--glass: rgba(24, 30, 52, 0.22);
+--line: rgba(255, 255, 255, 0.42);
+--acc: #ffe28a;
+--poster: #d4f259;
+--h: 215;
+color-scheme: dark;
+box-sizing: border-box;
+padding-top: env(safe-area-inset-top, 0px);
+padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+html {
+scroll-padding-top: env(safe-area-inset-top, 0px);
+height: 100%;
+}
+
+*, *::before, *::after {
+box-sizing: border-box;
+margin: 0;
+padding: 0;
+}
+
+body {
+background: var(--base);
+color: var(--ink);
+font-family: 'Prompt', system-ui, sans-serif;
+min-height: 100dvh;
+overflow-x: hidden;
+}
+
+/* ภาพพื้นหลังเคลื่อนไหวแบบอนิเมะ */
+.bg-img {
+position: fixed;
+inset: -3%;
+width: 106%;
+height: 106%;
+z-index: 0;
+background-size: cover;
+background-position: center;
+background-repeat: no-repeat;
+opacity: 0;
+transition: opacity 1.4s ease-in-out, filter 2.2s cubic-bezier(0.22, 1, 0.36, 1);
+filter: grayscale(100%) saturate(70%) brightness(0.88);
+will-change: transform, filter, opacity;
+}
+
+.bg-img.active {
+opacity: 1;
+animation: animeSceneFloat 18s ease-in-out infinite alternate;
+}
+
+@keyframes animeSceneFloat {
+0% { transform: scale(1.025) translate3d(-0.6%, -0.4%, 0) rotate(-0.25deg); }
+50% { transform: scale(1.045) translate3d(0.5%, 0.3%, 0) rotate(0.18deg); }
+100% { transform: scale(1.025) translate3d(-0.3%, 0.5%, 0) rotate(-0.15deg); }
+}
+
+/* เลเยอร์ย้อมแสงตามช่วงเวลาของเรื่อง */
+.time-tint {
+position: fixed;
+inset: 0;
+z-index: 1;
+pointer-events: none;
+background: radial-gradient(circle at 50% 20%, rgba(145, 185, 235, 0.28), rgba(14, 22, 46, 0.52));
+mix-blend-mode: color;
+opacity: 0.78;
+transition: background 2.4s ease-in-out, opacity 2s ease-in-out;
+}
+
+/* ลำแสงแดดลอดผ่านแบบอนิเมะ */
+.sunbeams {
+position: fixed;
+inset: -20%;
+z-index: 2;
+pointer-events: none;
+background:
+linear-gradient(115deg,
+transparent 15%,
+rgba(255, 248, 220, 0.08) 26%,
+transparent 38%,
+rgba(255, 248, 220, 0.12) 52%,
+transparent 66%,
+rgba(255, 248, 220, 0.07) 78%,
+transparent 90%
+);
+mix-blend-mode: screen;
+animation: sunbeamShift 14s ease-in-out infinite alternate;
+}
+
+@keyframes sunbeamShift {
+0% { transform: translateX(-2%) translateY(-1%) rotate(-0.5deg); opacity: 0.55; }
+100% { transform: translateX(3%) translateY(1%) rotate(1deg); opacity: 0.9; }
+}
+
+/* เลเยอร์แสงสีขาว/แสงเรืองรองสำหรับคัตซีน */
+.white-flash {
+position: fixed;
+inset: 0;
+z-index: 60;
+pointer-events: none;
+opacity: 0;
+background: #ffffff;
+transition: opacity 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.white-flash.flash-in {
+opacity: 1;
+transition: opacity 1.15s ease-in-out;
+}
+
+.white-flash.flash-in.slow-in {
+opacity: 1;
+transition: opacity 1.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.white-flash.flash-out {
+opacity: 0;
+transition: opacity 3.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.white-flash.flash-out.slow-out {
+opacity: 0;
+transition: opacity 3.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* หน้าซีนคัตซีนเล่าเรื่อง */
+#s-cutscene {
+max-width: 680px;
+}
+
+.cutscene-wrap {
+width: 100%;
+padding: 28px 20px;
+text-align: center;
+animation: cutsceneReveal 2.2s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both;
+}
+
+@keyframes cutsceneReveal {
+0% { opacity: 0; transform: translateY(18px) scale(0.98); filter: blur(4px); }
+100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+
+.cutscene-tag {
+display: inline-block;
+font: 600 12px 'Anuphan', sans-serif;
+letter-spacing: 0.24em;
+color: var(--acc);
+margin-bottom: 12px;
+text-shadow: 0 2px 12px rgba(10, 14, 28, 0.95);
+}
+
+.cutscene-title {
+font-family: 'Anuphan', 'Prompt', sans-serif;
+font-weight: 700;
+font-size: clamp(26px, 6.2vw, 38px);
+line-height: 1.35;
+color: #ffffff;
+margin-bottom: 18px;
+text-shadow:
+0 4px 24px rgba(10, 14, 30, 0.95),
+0 0 32px rgba(255, 232, 163, 0.35);
+}
+
+.cutscene-body {
+font-size: clamp(15px, 3.6vw, 18px);
+line-height: 1.95;
+max-width: 34em;
+margin: 0 auto 32px;
+color: #ffffff;
+text-shadow:
+0 2px 16px rgba(10, 14, 30, 0.96),
+0 1px 4px rgba(10, 14, 30, 0.98);
+}
+
+.cutscene-btn {
+animation: cutsceneBtnFade 1.3s ease 1.8s both;
+}
+
+@keyframes cutsceneBtnFade {
+from { opacity: 0; transform: translateY(10px); }
+to { opacity: 1; transform: translateY(0); }
+}
+
+/* วางเลเยอร์เอฟเฟกต์ไว้ด้านหน้า main (z-index: 18) เพื่อให้ลูกไฟลอยทับหน้าข้อความได้ */
+#fx {
+position: fixed;
+inset: 0;
+width: 100%;
+height: 100%;
+z-index: 18;
+pointer-events: none;
+}
+
+header {
+position: fixed;
+top: 0;
+left: 0;
+right: 0;
+z-index: 50;
+display: flex;
+justify-content: flex-end;
+align-items: center;
+padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 8px;
+}
+
+.ibtn {
+width: 40px;
+height: 40px;
+border-radius: 50%;
+border: 1px solid var(--line);
+background: rgba(255, 255, 255, 0.14);
+backdrop-filter: blur(12px);
+-webkit-backdrop-filter: blur(12px);
+color: var(--ink);
+display: flex;
+align-items: center;
+justify-content: center;
+cursor: pointer;
+box-shadow: 0 4px 16px rgba(18, 24, 48, 0.18);
+transition: background 0.25s, transform 0.25s, border-color 0.25s;
+}
+
+.ibtn:hover, .ibtn:focus-visible {
+background: rgba(255, 255, 255, 0.28);
+border-color: var(--acc);
+transform: scale(1.06);
+}
+
+:focus-visible {
+outline: 2px solid var(--acc);
+outline-offset: 3px;
+}
+
+main {
+position: relative;
+z-index: 10;
+min-height: 100dvh;
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 50px 16px 16px;
+}
+
+.screen {
+display: none;
+flex-direction: column;
+align-items: center;
+text-align: center;
+width: 100%;
+max-width: 640px;
+opacity: 0;
+transform: translateY(16px);
+transition: opacity 0.55s ease, transform 0.55s ease;
+}
+
+.screen.active {
+display: flex;
+}
+
+.screen.show {
+opacity: 1;
+transform: none;
+}
+
+/* สไตล์โปสเตอร์ภาพยนตร์อนิเมะในหน้าแรก */
+#s-intro {
+max-width: 820px;
+padding: 12px 8px;
+}
+
+.poster-wrap {
+width: 100%;
+margin-bottom: 24px;
+user-select: none;
+text-align: center;
+}
+
+.poster-top {
+font-family: 'Cormorant Garamond', 'Playfair Display', serif;
+font-size: clamp(14px, 2.5vw, 19px);
+font-weight: 500;
+letter-spacing: 0.04em;
+color: var(--poster);
+margin-bottom: 4px;
+text-shadow: 0 2px 10px rgba(10, 14, 24, 0.9);
+}
+
+.poster-top b {
+font-weight: 700;
+}
+
+.poster-title {
+font-family: 'Playfair Display', 'Cormorant Garamond', serif;
+font-weight: 800;
+color: var(--poster);
+text-transform: uppercase;
+line-height: 0.84;
+letter-spacing: -0.055em;
+margin: 0;
+filter: drop-shadow(0 6px 24px rgba(10, 14, 24, 0.65));
+}
+
+.poster-title span {
+display: block;
+}
+
+.pt-line1 {
+font-size: clamp(56px, 14.5vw, 126px);
+transform: scaleY(1.16);
+}
+
+.pt-line2 {
+font-size: clamp(64px, 16vw, 142px);
+transform: scaleY(1.16);
+margin-top: 4px;
+}
+
+.poster-credits {
+display: flex;
+justify-content: center;
+align-items: center;
+width: 100%;
+margin: 20px auto 0;
+padding: 0 12px;
+text-align: center;
+text-shadow: 0 2px 8px rgba(10, 14, 24, 0.95);
+}
+
+.poster-credits .pc-center {
+font-family: 'Anuphan', sans-serif;
+font-style: normal;
+font-weight: 600;
+font-size: clamp(14px, 2.6vw, 17px);
+letter-spacing: 0.06em;
+color: #ffffff;
+}
+
+/* =========================================================
+คัทซีนเปิดเรื่อง & วงแหวนเวทมนตร์ / ลำแสงฟุ้ง
+========================================================= */
+#s-prologue {
+position: fixed;
+inset: 0;
+max-width: 100%;
+background: #05060b;
+z-index: 40;
+justify-content: center;
+padding: 24px;
+overflow: hidden;
+}
+
+.prologue-wrap {
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+max-width: 520px;
+width: 100%;
+}
+
+.prologue-lines {
+margin-bottom: 28px;
+min-height: 76px;
+}
+
+.p-line {
+font-family: 'Anuphan', 'Prompt', sans-serif;
+font-size: clamp(19px, 4.8vw, 26px);
+font-weight: 500;
+color: #f7e7b4;
+letter-spacing: 0.03em;
+text-shadow: 0 0 22px rgba(255, 224, 140, 0.45);
+opacity: 0;
+transform: translateY(12px);
+}
+
+#s-prologue.show .l1 {
+animation: textFadeUp 1.5s ease 0.4s forwards;
+}
+
+#s-prologue.show .l2 {
+margin-top: 10px;
+animation: textFadeUp 1.6s ease 1.9s forwards;
+}
+
+@keyframes textFadeUp {
+to {
+opacity: 1;
+transform: translateY(0);
+}
+}
+
+.tarot-portal {
+position: relative;
+width: 215px;
+aspect-ratio: 1000 / 1625;
+display: flex;
+align-items: center;
+justify-content: center;
+cursor: pointer;
+opacity: 0;
+transform: scale(0.86) translateY(16px);
+}
+
+#s-prologue.show .tarot-portal {
+animation: cardFloatIn 1.6s cubic-bezier(0.16, 1, 0.3, 1) 3.2s forwards;
+}
+
+@keyframes cardFloatIn {
+to {
+opacity: 1;
+transform: scale(1) translateY(0);
+}
+}
+
+/* วงแหวนเวทมนตร์สีทอง */
+.magic-circle {
+position: absolute;
+width: 390px;
+height: 390px;
+top: 50%;
+left: 50%;
+transform: translate(-50%, -50%) scale(0.35) rotate(0deg);
+opacity: 0;
+pointer-events: none;
+z-index: 1;
+filter: drop-shadow(0 0 18px rgba(255, 224, 130, 0.85));
+}
+
+.portal-vortex {
+position: absolute;
+width: 360px;
+height: 360px;
+top: 50%;
+left: 50%;
+transform: translate(-50%, -50%);
+border-radius: 50%;
+background: radial-gradient(
+circle,
+rgba(255, 228, 148, 0.45) 0%,
+rgba(255, 210, 120, 0.22) 38%,
+rgba(130, 105, 220, 0.1) 62%,
+rgba(5, 6, 11, 0) 78%
+);
+filter: blur(18px);
+animation: pulseAura 3s ease-in-out infinite alternate;
+pointer-events: none;
+z-index: 0;
+}
+
+/* แสงฟุ้งนุ่มนวล */
+.light-pillar {
+position: absolute;
+width: 520px;
+height: 520px;
+top: 50%;
+left: 50%;
+transform: translate(-50%, -50%) scale(0.5);
+border-radius: 50%;
+background:
+radial-gradient(circle, rgba(255, 250, 226, 0.95) 0%, rgba(255, 226, 140, 0.48) 34%, rgba(255, 212, 115, 0.14) 58%, rgba(5, 6, 11, 0) 76%);
+filter: blur(26px);
+opacity: 0;
+pointer-events: none;
+z-index: 2;
+}
+
+@keyframes pulseAura {
+from { transform: translate(-50%, -50%) scale(0.92); opacity: 0.65; }
+to { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+}
+
+.sparkle-icon {
+position: absolute;
+color: #ffe89e;
+filter: drop-shadow(0 0 8px rgba(255, 232, 158, 0.9));
+pointer-events: none;
+z-index: 5;
+animation: twinkleStar 2.4s ease-in-out infinite alternate;
+}
+
+.sp-1 { width: 22px; height: 22px; top: -14px; left: -16px; animation-delay: 0s; }
+.sp-2 { width: 16px; height: 16px; top: 24%; right: -20px; animation-delay: 0.6s; }
+.sp-3 { width: 20px; height: 20px; bottom: 18%; left: -22px; animation-delay: 1.2s; }
+.sp-4 { width: 14px; height: 14px; bottom: -12px; right: -12px; animation-delay: 1.8s; }
+
+@keyframes twinkleStar {
+0% { transform: scale(0.6) rotate(0deg); opacity: 0.35; }
+50% { transform: scale(1.2) rotate(18deg); opacity: 1; }
+100% { transform: scale(0.75) rotate(-10deg); opacity: 0.45; }
+}
+
+.portal-card {
+position: relative;
+z-index: 3;
+width: 100%;
+height: 100%;
+object-fit: cover;
+border-radius: 16px;
+box-shadow: 0 18px 50px rgba(0, 0, 0, 0.85), 0 0 30px rgba(232, 197, 116, 0.25);
+animation: cardHover 4s ease-in-out infinite alternate;
+}
+
+@keyframes cardHover {
+from { transform: translateY(-4px) rotate(-1deg); }
+to { transform: translateY(6px) rotate(1deg); }
+}
+
+.portal-hint {
+margin-top: 20px;
+font-size: 13.5px;
+color: rgba(255, 240, 200, 0.85);
+letter-spacing: 0.05em;
+opacity: 0;
+}
+
+#s-prologue.show .portal-hint {
+animation: textFadeUp 1.2s ease 4.2s forwards;
+}
+
+.tarot-portal.activated .magic-circle {
+animation: magicCircleSummon 4.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes magicCircleSummon {
+0% { opacity: 0; transform: translate(-50%, -50%) scale(0.35) rotate(0deg); }
+25% { opacity: 1; transform: translate(-50%, -50%) scale(1.25) rotate(65deg); }
+75% { opacity: 0.95; transform: translate(-50%, -50%) scale(3.2) rotate(180deg); }
+100% { opacity: 0; transform: translate(-50%, -50%) scale(5.5) rotate(270deg); }
+}
+
+.tarot-portal.activated .light-pillar {
+animation: diffusedLightBloom 4.6s ease-in-out forwards !important;
+}
+
+@keyframes diffusedLightBloom {
+0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+50% { opacity: 0.92; transform: translate(-50%, -50%) scale(2.8); }
+100% { opacity: 1; transform: translate(-50%, -50%) scale(6.5); }
+}
+
+.tarot-portal.activated .portal-card {
+animation: cardPortalZoom 4.8s cubic-bezier(0.25, 0.08, 0.25, 1) forwards !important;
+}
+
+@keyframes cardPortalZoom {
+0% { transform: scale(1) rotate(0deg); filter: brightness(1); opacity: 1; }
+30% { transform: scale(1.35) rotate(1deg); filter: brightness(1.25) drop-shadow(0 0 28px #fff5cc); opacity: 1; }
+70% { transform: scale(4.5) rotate(-0.5deg); filter: brightness(1.7); opacity: 0.95; }
+100% { transform: scale(9.5) rotate(0deg); filter: brightness(2.5); opacity: 0; }
+}
+
+.tarot-portal.activated .portal-vortex {
+animation: vortexExpandSlow 4.8s ease-in-out forwards !important;
+}
+
+@keyframes vortexExpandSlow {
+0% { transform: translate(-50%, -50%) scale(1); opacity: 0.85; }
+50% { transform: translate(-50%, -50%) scale(3.0); opacity: 1; }
+100% { transform: translate(-50%, -50%) scale(6.5); opacity: 0; }
+}
+
+.tarot-portal.activated .sparkle-icon {
+animation: sparkleBurstOut 4.4s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+}
+
+@keyframes sparkleBurstOut {
+0% { transform: scale(1) rotate(0deg); opacity: 1; }
+55% { transform: scale(2.8) rotate(140deg); opacity: 1; }
+100% { transform: scale(5.5) rotate(260deg); opacity: 0; }
+}
+
+/* ----------------------------------------------------- */
+
+.clean-wrap {
+width: 100%;
+padding: 20px 16px;
+background: transparent;
+text-shadow:
+0 2px 14px rgba(16, 22, 44, 0.85),
+0 1px 4px rgba(16, 22, 44, 0.95),
+0 0 28px rgba(16, 22, 44, 0.55);
+}
+
+.ch-ribbon {
+display: inline-block;
+padding: 14px 34px;
+border-top: 1px solid rgba(255, 226, 138, 0.55);
+border-bottom: 1px solid rgba(255, 226, 138, 0.55);
+background: linear-gradient(90deg,
+transparent 0%,
+rgba(24, 30, 56, 0.34) 20%,
+rgba(24, 30, 56, 0.34) 80%,
+transparent 100%
+);
+backdrop-filter: blur(6px);
+-webkit-backdrop-filter: blur(6px);
+margin-bottom: 8px;
+}
+
+.ch-heading {
+font: 700 clamp(25px, 5.8vw, 33px)/1.3 'Anuphan', sans-serif;
+letter-spacing: -0.01em;
+margin-top: 4px;
+margin-bottom: 0;
+color: #ffffff;
+}
+
+.lead {
+color: #ffffff;
+font-weight: 300;
+font-size: clamp(14.5px, 3.4vw, 17px);
+line-height: 1.85;
+max-width: 32em;
+margin: 0 auto 28px;
+text-shadow:
+0 2px 14px rgba(16, 22, 44, 0.92),
+0 1px 3px rgba(16, 22, 44, 0.95);
+}
+
+.opt {
+background: linear-gradient(135deg, rgba(255, 255, 255, 0.18), rgba(24, 32, 58, 0.24));
+border: 1px solid rgba(255, 255, 255, 0.46);
+backdrop-filter: blur(10px) saturate(125%);
+-webkit-backdrop-filter: blur(10px) saturate(125%);
+border-radius: 99px;
+color: var(--ink);
+font: 400 15px/1.6 'Prompt', sans-serif;
+cursor: pointer;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 7px;
+text-shadow:
+0 1px 6px rgba(14, 20, 40, 0.9),
+0 1px 2px rgba(14, 20, 40, 0.95);
+box-shadow:
+0 6px 20px rgba(16, 22, 44, 0.16),
+inset 0 1px 0 rgba(255, 255, 255, 0.35);
+transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s, background 0.25s, box-shadow 0.25s;
+}
+
+.opt:hover, .opt:focus-visible {
+background: linear-gradient(135deg, rgba(255, 255, 255, 0.30), rgba(45, 56, 94, 0.36));
+border-color: var(--poster);
+transform: translateY(-2px) scale(1.01);
+box-shadow:
+0 10px 26px -4px rgba(212, 242, 89, 0.4),
+inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.go {
+padding: 15px 38px;
+font-weight: 500;
+background: linear-gradient(135deg, rgba(255, 255, 255, 0.24), rgba(32, 42, 74, 0.32));
+border-color: rgba(212, 242, 89, 0.7);
+}
+
+.pass-actions {
+gap: 12px;
+margin-top: 4px;
+}
+
+.btn-back-pass {
+padding: 14px 24px !important;
+font-size: 14.5px !important;
+background: rgba(20, 26, 48, 0.34);
+border: 1px solid rgba(255, 255, 255, 0.32);
+color: rgba(255, 255, 255, 0.85);
+}
+
+.btn-back-pass:hover {
+background: rgba(255, 255, 255, 0.16);
+border-color: rgba(255, 255, 255, 0.65);
+color: #ffffff;
+}
+
+.btn-stage-pass {
+padding: 14px 32px !important;
+font-size: 15px !important;
+font-weight: 600 !important;
+color: #66511a !important;
+text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55) !important;
+background: linear-gradient(135deg, #fff3b8 0%, #ffe07d 50%, #f5c342 100%) !important;
+border: 1px solid #fff7d6 !important;
+box-shadow:
+0 8px 26px rgba(255, 214, 92, 0.48),
+inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+}
+
+.btn-stage-pass:hover, .btn-stage-pass:focus-visible {
+color: #544213 !important;
+background: linear-gradient(135deg, #fff8d6 0%, #ffe896 50%, #ffd059 100%) !important;
+border-color: #ffffff !important;
+transform: translateY(-2px) scale(1.03) !important;
+box-shadow:
+0 12px 32px rgba(255, 222, 115, 0.68),
+inset 0 1px 0 #ffffff !important;
+}
+
+.btn-icon {
+width: 15px;
+height: 15px;
+flex-shrink: 0;
+}
+
+.guide {
+display: flex;
+align-items: center;
+justify-content: center;
+margin-bottom: 10px;
+}
+
+.say {
+display: inline-block;
+padding: 4px 14px;
+border-radius: 99px;
+background: rgba(255, 255, 255, 0.14);
+border: 1px solid rgba(255, 255, 255, 0.3);
+backdrop-filter: blur(8px);
+-webkit-backdrop-filter: blur(8px);
+font-size: 13.5px;
+font-weight: 500;
+color: var(--acc);
+letter-spacing: 0.04em;
+text-shadow: 0 1px 6px rgba(14, 20, 40, 0.9);
+}
+
+.meta {
+font: 600 13px 'Anuphan', sans-serif;
+letter-spacing: 0.2em;
+color: var(--acc);
+}
+
+.chap {
+font-size: 14px;
+color: var(--mute);
+font-weight: 400;
+margin: 6px 0 20px;
+}
+
+h2 {
+font-family: 'Anuphan', 'Prompt', sans-serif;
+font-weight: 600;
+font-size: clamp(19px, 4.6vw, 24px);
+line-height: 1.6;
+margin-bottom: 24px;
+text-wrap: balance;
+}
+
+#opts {
+display: flex;
+flex-direction: column;
+gap: 11px;
+}
+
+#opts .opt {
+padding: 14px 24px;
+text-align: center;
+display: flex;
+justify-content: center;
+align-items: center;
+border-radius: 20px;
+animation: in 0.45s both;
+}
+
+@keyframes in {
+from { opacity: 0; transform: translateY(8px); }
+}
+
+#opts .opt.picked {
+animation: pop 0.35s;
+border-color: var(--acc);
+background: linear-gradient(135deg, rgba(255, 236, 179, 0.35), rgba(56, 68, 112, 0.48));
+}
+
+@keyframes pop {
+40% { transform: scale(1.02); }
+}
+
+.quiz-nav {
+margin-top: 18px;
+display: flex;
+justify-content: center;
+}
+
+.back-btn {
+background: rgba(255, 255, 255, 0.14);
+border: 1px solid rgba(255, 255, 255, 0.36);
+border-radius: 99px;
+padding: 8px 20px;
+color: #ffffff;
+font: 400 13.5px 'Prompt', sans-serif;
+cursor: pointer;
+backdrop-filter: blur(8px);
+-webkit-backdrop-filter: blur(8px);
+text-shadow: 0 1px 5px rgba(14, 20, 40, 0.9);
+transition: all 0.2s ease;
+}
+
+.back-btn:hover {
+color: var(--ink);
+border-color: var(--acc);
+background: rgba(255, 255, 255, 0.26);
+}
+
+.back-btn.hidden {
+display: none;
+}
+
+#nick {
+width: 100%;
+max-width: 360px;
+background: rgba(255, 255, 255, 0.18);
+backdrop-filter: blur(12px);
+-webkit-backdrop-filter: blur(12px);
+border: 1px solid rgba(255, 255, 255, 0.48);
+border-radius: 99px;
+padding: 14px 22px;
+color: var(--ink);
+text-align: center;
+font: 400 15px 'Prompt', sans-serif;
+margin: 0 auto 18px;
+display: block;
+text-shadow: 0 1px 4px rgba(14, 20, 40, 0.8);
+}
+
+#nick::placeholder {
+color: rgba(255, 255, 255, 0.78);
+}
+
+/* =========================================================
+หน้าฉากจบ: จำกัดความสูงสูงสุดของการ์ดให้พอดีจอทั้งมือถือและคอม
+========================================================= */
+#s-result {
+max-width: 520px;
+height: calc(100dvh - 66px);
+max-height: calc(100dvh - 66px);
+justify-content: center;
+padding-top: 0;
+overflow: hidden;
+}
+
+.flip-prompt {
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 6px;
+padding: 5px 14px;
+border-radius: 999px;
+background: rgba(14, 18, 36, 0.42);
+border: 1px solid rgba(255, 226, 138, 0.26);
+backdrop-filter: blur(5px);
+-webkit-backdrop-filter: blur(5px);
+font-family: 'Anuphan', 'Prompt', sans-serif;
+font-size: clamp(12px, 1.9vh, 14px);
+font-weight: 600;
+color: #fff6cc;
+margin-bottom: 8px;
+flex-shrink: 0;
+box-shadow: 0 3px 12px rgba(8, 11, 24, 0.28);
+text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+animation: pulseText 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes pulseText {
+from { opacity: 0.82; transform: scale(0.98); }
+to { opacity: 1; transform: scale(1.02); }
+}
+
+.tarot-stage {
+height: min(62dvh, 520px);
+max-height: min(62dvh, 520px);
+aspect-ratio: 1000 / 1625;
+width: auto;
+max-width: 88vw;
+perspective: 1500px;
+margin: 0 auto 8px;
+cursor: pointer;
+flex-shrink: 1;
+}
+
+#s-result.show .tarot-stage {
+animation: tarotSlideUp 1.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes tarotSlideUp {
+0% { opacity: 0; transform: translateY(85px) scale(0.92); }
+100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.tarot-card {
+position: relative;
+width: 100%;
+height: 100%;
+transform-style: preserve-3d;
+transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+border-radius: 20px;
+box-shadow: 0 20px 55px rgba(10, 14, 30, 0.65), 0 0 34px hsla(var(--h), 90%, 68%, 0.35);
+transform: rotateY(0deg);
+}
+
+.tarot-card.is-front {
+transform: rotateY(180deg);
+}
+
+.tarot-card.is-back {
+transform: rotateY(360deg);
+}
+
+.tarot-face {
+position: absolute;
+inset: 0;
+width: 100%;
+height: 100%;
+backface-visibility: hidden;
+-webkit-backface-visibility: hidden;
+border-radius: 20px;
+overflow: hidden;
+pointer-events: none;
+}
+
+.tarot-cover {
+transform: rotateY(0deg);
+background: #08090f;
+z-index: 3;
+}
+
+.tarot-card.is-front .tarot-cover,
+.tarot-card.is-back .tarot-cover {
+opacity: 0;
+transition: opacity 0.25s ease 0.2s;
+}
+
+.tarot-cover img {
+width: 100%;
+height: 100%;
+object-fit: cover;
+}
+
+.tarot-front {
+transform: rotateY(180deg);
+z-index: 2;
+background:
+radial-gradient(circle at 50% 38%, hsla(var(--h), 90%, 72%, 0.45) 0%, rgba(28, 34, 62, 0.92) 72%),
+linear-gradient(180deg, hsl(var(--h), 38%, 24%) 0%, #14182a 100%);
+display: flex;
+align-items: center;
+justify-content: center;
+}
+
+.full-card-img {
+width: 100%;
+height: 100%;
+object-fit: cover;
+display: block;
+}
+
+/* ด้านหลังไพ่ */
+.tarot-back {
+transform: rotateY(180deg);
+z-index: 1;
+opacity: 0;
+background: rgba(18, 22, 42, 0.96);
+backdrop-filter: blur(20px);
+-webkit-backdrop-filter: blur(20px);
+border: 2px solid rgba(230, 198, 120, 0.85);
+padding: clamp(12px, 2vh, 16px) clamp(14px, 2.2vw, 18px);
+display: flex;
+flex-direction: column;
+justify-content: space-evenly;
+gap: 6px;
+text-align: center;
+overflow: hidden;
+transition: opacity 0.25s ease 0.2s;
+}
+
+.tarot-card.is-back .tarot-front {
+opacity: 0;
+transition: opacity 0.25s ease 0.2s;
+}
+
+.tarot-card.is-back .tarot-back {
+transform: rotateY(360deg);
+opacity: 1;
+pointer-events: auto;
+}
+
+.tb-head {
+padding-bottom: 6px;
+border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.tb-head .nm {
+display: block;
+font-family: 'Anuphan', 'Prompt', sans-serif;
+font-size: clamp(12px, 1.85vh, 14px);
+font-weight: 700;
+color: var(--acc);
+line-height: 1.25;
+margin-bottom: 2px;
+}
+
+.tb-head .code {
+display: block;
+font: 600 clamp(9.5px, 1.4vh, 11px) 'Anuphan', monospace;
+color: var(--mute);
+letter-spacing: 0.14em;
+opacity: 0.88;
+margin-bottom: 2px;
+}
+
+.tb-head h2 {
+font: 700 clamp(14.5px, 2.3vh, 18.5px)/1.2 'Anuphan', sans-serif;
+color: hsl(var(--h), 95%, 84%);
+margin: 1px 0 3px;
+}
+
+.tb-desc {
+font-size: clamp(10px, 1.5vh, 11.5px);
+line-height: 1.38;
+color: #f4f1fa;
+font-weight: 300;
+max-width: 30ch;
+margin: 0 auto;
+display: -webkit-box;
+-webkit-line-clamp: 3;
+line-clamp: 3;
+-webkit-box-orient: vertical;
+overflow: hidden;
+}
+
+.tb-chips {
+display: flex;
+flex-wrap: wrap;
+gap: 4px;
+justify-content: center;
+margin-top: 4px;
+}
+
+.tb-chips span {
+padding: 2px 7px;
+border-radius: 99px;
+border: 1px solid hsla(var(--h), 85%, 68%, 0.42);
+background: hsla(var(--h), 85%, 62%, 0.14);
+font-size: clamp(9px, 1.35vh, 10px);
+line-height: 1.2;
+color: #ffffff;
+}
+
+.tb-sec {
+padding: 1px 0;
+}
+
+.tb-sec h3 {
+font: 600 clamp(9.5px, 1.45vh, 10.5px) 'Anuphan', sans-serif;
+letter-spacing: 0.08em;
+color: #f3d991;
+margin-bottom: 4px;
+}
+
+.tb-tr {
+list-style: none;
+text-align: left;
+display: grid;
+gap: 3px;
+}
+
+.tb-tr li {
+padding: 4px 8px;
+background: rgba(255, 255, 255, 0.06);
+border-radius: 8px;
+font-size: clamp(9.5px, 1.4vh, 10.5px);
+line-height: 1.25;
+color: #f7f5fc;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+}
+
+.tb-tr b {
+display: block;
+font-size: clamp(8.5px, 1.25vh, 9.5px);
+color: var(--acc);
+font-weight: 500;
+line-height: 1.15;
+}
+
+.tb-maj {
+display: flex;
+flex-direction: column;
+gap: 3px;
+font-size: clamp(10px, 1.5vh, 11.5px);
+line-height: 1.35;
+color: #fffdf9;
+font-weight: 500;
+}
+
+.tb-wm {
+font: 600 8.5px 'Anuphan', sans-serif;
+letter-spacing: 0.18em;
+color: var(--mute);
+opacity: 0.6;
+}
+
+.row {
+display: flex;
+gap: 8px;
+flex-wrap: wrap;
+justify-content: center;
+flex-shrink: 0;
+}
+
+.row .opt {
+padding: 7px 16px;
+font-size: 12.5px;
+font-weight: 500;
+}
+
+.result-actions {
+margin-top: 2px;
+}
+
+.result-actions.hidden {
+display: none;
+}
+
+.hint {
+font-size: 10.5px;
+color: var(--mute);
+margin-top: 4px;
+flex-shrink: 0;
+text-shadow: 0 1px 6px rgba(14, 20, 40, 0.9);
+}
+
+/* =========================================================
+   แอนิเมชันย้อนกลับ: หมุน 360° เห็นทั้งหน้าการ์ดและหลังการ์ดครบตลอดรอบ
+   ========================================================= */
+#s-result.rewinding,
+main:has(#s-result.rewinding) {
+  overflow: visible !important;
+}
+
+#s-result.rewinding .tarot-stage {
+  overflow: visible !important;
+  transform-style: preserve-3d;
+  animation: tarotRewindCounterSpin 4.0s cubic-bezier(0.35, 0.05, 0.25, 1) forwards !important;
+}
+
+#s-result.rewinding .tarot-card {
+  transition: transform 3.5s cubic-bezier(0.35, 0.05, 0.25, 1) !important;
+  transform: translateZ(140px) rotateY(-720deg) !important;
+  box-shadow: 0 32px 85px rgba(10, 14, 30, 0.9), 0 0 65px rgba(255, 226, 138, 0.75) !important;
+}
+
+/* ให้ลายหลังไพ่ (BackCard) หันไปอยู่ด้านหลังจริง (180deg) และแสดงผลตลอดการหมุน */
+#s-result.rewinding .tarot-cover {
+  opacity: 1 !important;
+  transform: rotateY(180deg) !important;
+  transition: none !important;
+}
+
+/* ให้หน้าการ์ดหลัก (FULLCard) หันมาด้านหน้า (0deg) และไม่จางหายไปกลางคัน */
+#s-result.rewinding .tarot-front {
+  opacity: 1 !important;
+  transform: rotateY(0deg) !important;
+  transition: none !important;
+}
+
+/* ซ่อนหน้าข้อมูลตัวหนังสือไม่ให้ซ้อนทับระหว่างหมุน */
+#s-result.rewinding .tarot-back {
+  opacity: 0 !important;
+  transition: none !important;
+}
+
+#s-result.rewinding .flip-prompt,
+#s-result.rewinding .result-actions,
+#s-result.rewinding .hint {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+  pointer-events: none;
+}
+
+@keyframes tarotRewindCounterSpin {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotateZ(0deg);
+    filter: brightness(1);
+  }
+  28% {
+    opacity: 1;
+    transform: translateY(-22px) scale(1.06) rotateZ(12deg);
+    filter: brightness(1.3);
+  }
+  68% {
+    opacity: 0.92;
+    transform: translateY(-8px) scale(0.94) rotateZ(-220deg);
+    filter: brightness(1.55);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(65px) scale(0.55) rotateZ(-360deg);
+    filter: brightness(0.4);
+  }
+}
+@media (max-width: 480px) {
+.tarot-stage {
+height: min(60dvh, 460px);
+max-height: min(60dvh, 460px);
+}
+.magic-circle {
+width: 320px;
+height: 320px;
+}
+.portal-vortex {
+width: 290px;
+height: 290px;
+}
+.light-pillar {
+width: 400px;
+height: 400px;
+}
+}
+
+@media (prefers-reduced-motion: reduce) {
+*{ animation: none !important; transition: none !important; }
+}
